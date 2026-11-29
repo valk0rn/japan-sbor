@@ -1,5 +1,8 @@
 {
   "title": "Сбор на экспедицию в Японию",
   "currentAmount": 195161,
-  "targetAmount": 770000
+  "targetAmount": 770000,
+  "showAmountOnMain": true,
+  "boostyQrSrc": "img/qr-boosty.png",
+  "telegramQrSrc": "img/qr-telegram.png"
 }
