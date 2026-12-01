@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сбор на экспедицию в Японию</title>
+  <title>Следующая экспедиция в Японию</title>
   <style>
     @font-face {
       font-family: 'Story';
@@ -72,7 +72,7 @@
       top: 0;
       left: 0;
       z-index: 30;
-      width: 55.5%;
+      width: 59%;
       background: linear-gradient(90deg, #140468 0%, #19077d 100%);
       padding: 2.1cqw 5.2cqw 2.1cqw 3.1cqw;
       clip-path: polygon(0 0, calc(100% - 3.6cqw) 0, 100% 50%, calc(100% - 3.6cqw) 100%, 0 100%);
@@ -81,7 +81,7 @@
 
     .chevron-title {
       font-weight: 800;
-      font-size: 3.05cqw;
+      font-size: 2.92cqw;
       line-height: 1.12;
       letter-spacing: -0.01em;
       color: #ffffff;
@@ -207,7 +207,7 @@
   <main class="stage-wrapper">
     <section id="slideRoot" class="visme-slide" aria-label="Сбор на экспедицию в Японию">
       <header class="chevron-banner">
-        <h1 id="displayTitle" class="chevron-title">Сбор на экспедицию в Японию</h1>
+        <h1 id="displayTitle" class="chevron-title">Следующая экспедиция в Японию</h1>
       </header>
 
       <div class="left-column">
@@ -267,7 +267,7 @@
       'use strict';
 
       const DEFAULT_STATE = {
-        title: 'Сбор на экспедицию в Японию',
+        title: 'Следующая экспедиция в Японию',
         currentAmount: 195161,
         targetAmount: 770000
       };
@@ -479,7 +479,7 @@
 
       function render() {
         const pct = computePercent(appState.currentAmount, appState.targetAmount);
-        document.getElementById('displayTitle').textContent = appState.title || DEFAULT_STATE.title;
+        document.getElementById('displayTitle').textContent = DEFAULT_STATE.title;
         playTachometerAnimation(pct.raw, pct.clamped, pct.display);
       }
 

@@ -42,6 +42,15 @@
       opacity: 1;
     }
 
+    @keyframes gentleBreath {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
     .percent-value {
       display: inline-block;
       white-space: nowrap;
@@ -53,6 +62,9 @@
       font-variant-numeric: tabular-nums;
       text-shadow: none;
       user-select: none;
+      transform-origin: center center;
+      will-change: transform;
+      animation: gentleBreath 4.2s ease-in-out infinite;
     }
   </style>
 </head>
