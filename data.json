@@ -1,10 +1,5 @@
 {
-  "title": "Сбор на экспедицию в Японию",
-  "currentAmount": 196855,
-  "targetAmount": 770000,
-  "sources": {
-    "boosty": 165005,
-    "tribute": 28800,
-    "vk": 3050
-  }
+  "title": "Следующая экспедиция в Японию",
+  "percent": 25.34,
+  "lastDonation": null
 }

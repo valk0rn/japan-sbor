@@ -78,8 +78,7 @@
       'use strict';
 
       const DEFAULT_STATE = {
-        currentAmount: 195161,
-        targetAmount: 770000
+        percent: 25.34
       };
 
       const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
@@ -114,10 +113,14 @@
         try { return localStorage.getItem(key); } catch (_) { return null; }
       }
 
-      function computePercent(current, target) {
-        const safeTarget = Number(target) > 0 ? Number(target) : 1;
-        const safeCurrent = Math.max(0, Number(current) || 0);
-        const raw = (safeCurrent / safeTarget) * 100;
+      function computePercent(stateObj) {
+        let raw = 0;
+        if (stateObj && typeof stateObj.percent === 'number' && !Number.isNaN(stateObj.percent)) {
+          raw = Math.max(0, stateObj.percent);
+        } else if (stateObj && typeof stateObj.currentAmount === 'number') {
+          const safeTarget = Number(stateObj.targetAmount) > 0 ? Number(stateObj.targetAmount) : 1;
+          raw = (Math.max(0, stateObj.currentAmount) / safeTarget) * 100;
+        }
         const truncated = Math.floor(raw * 100) / 100;
         return {
           raw,
@@ -208,8 +211,8 @@
           fetchLatestData(),
           document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
         ]);
-        const pct = computePercent(appState.currentAmount, appState.targetAmount);
-        lastKnownAmount = appState.currentAmount;
+        const pct = computePercent(appState);
+        lastKnownAmount = computePercent(appState).display;
         lockedText = pct.display;
         fitToBox();
         wrap.classList.add('ready');
@@ -220,9 +223,9 @@
       setInterval(async function () {
         if (document.visibilityState !== 'visible') return;
         await fetchLatestData();
-        if (appState.currentAmount !== lastKnownAmount) {
-          lastKnownAmount = appState.currentAmount;
-          const pct = computePercent(appState.currentAmount, appState.targetAmount);
+        if (computePercent(appState).display !== lastKnownAmount) {
+          lastKnownAmount = computePercent(appState).display;
+          const pct = computePercent(appState);
           animateValue(currentDisplayedRaw, pct.raw, pct.display, 1400);
         }
       }, 15000);
@@ -231,8 +234,8 @@
       document.addEventListener('visibilitychange', async function () {
         if (document.visibilityState === 'visible') {
           await fetchLatestData();
-          lastKnownAmount = appState.currentAmount;
-          const pct = computePercent(appState.currentAmount, appState.targetAmount);
+          lastKnownAmount = computePercent(appState).display;
+          const pct = computePercent(appState);
           animateValue(pct.raw, pct.raw, pct.display, 0);
         }
       });

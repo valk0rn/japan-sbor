@@ -303,8 +303,8 @@
 
       const DEFAULT_STATE = {
         title: 'Следующая экспедиция в Японию',
-        currentAmount: 195161,
-        targetAmount: 770000
+        percent: 25.34,
+        lastDonation: null
       };
 
       const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
@@ -383,16 +383,26 @@
         try { return localStorage.getItem(key); } catch (_) { return null; }
       }
 
-      function computePercent(current, target) {
-        const safeTarget = Number(target) > 0 ? Number(target) : 1;
-        const safeCurrent = Math.max(0, Number(current) || 0);
-        const raw = (safeCurrent / safeTarget) * 100;
+      function computePercent(stateObj) {
+        let raw = 0;
+        if (stateObj && typeof stateObj.percent === 'number' && !Number.isNaN(stateObj.percent)) {
+          raw = Math.max(0, stateObj.percent);
+        } else if (stateObj && typeof stateObj.currentAmount === 'number') {
+          const safeTarget = Number(stateObj.targetAmount) > 0 ? Number(stateObj.targetAmount) : 1;
+          raw = (Math.max(0, stateObj.currentAmount) / safeTarget) * 100;
+        }
         const truncated = Math.floor(raw * 100) / 100;
         return {
           raw,
           display: truncated.toFixed(2).replace('.', ',') + '%',
           clamped: Math.max(0, Math.min(100, raw))
         };
+      }
+
+      function getStateSignature(stateObj) {
+        const pct = computePercent(stateObj).display;
+        const ts = stateObj && stateObj.lastDonation ? (stateObj.lastDonation.timestamp || 0) : 0;
+        return `${pct}|${ts}`;
       }
 
       function fitPercentToGauge() {
@@ -602,10 +612,10 @@
       }
 
       function render(playChimeInstead) {
-        const pct = computePercent(appState.currentAmount, appState.targetAmount);
+        const pct = computePercent(appState);
         document.getElementById('displayTitle').textContent = DEFAULT_STATE.title;
         renderFreshDonation();
-        lastShownAmount = appState.currentAmount;
+        lastShownAmount = getStateSignature(appState);
         currentShownRaw = pct.raw;
         playTachometerAnimation(pct.raw, pct.clamped, pct.display, Boolean(playChimeInstead));
       }
@@ -675,7 +685,7 @@
           setGaugeVisual(0);
           const prevAmount = lastShownAmount;
           await fetchLatestData();
-          const changed = prevAmount !== null && appState.currentAmount !== prevAmount;
+          const changed = prevAmount !== null && getStateSignature(appState) !== prevAmount;
           render(changed);
         }
       });
@@ -686,10 +696,10 @@
         const prevAmount = lastShownAmount;
         const prevRaw = currentShownRaw;
         await fetchLatestData();
-        if (prevAmount !== null && appState.currentAmount !== prevAmount) {
-          lastShownAmount = appState.currentAmount;
+        if (prevAmount !== null && getStateSignature(appState) !== prevAmount) {
+          lastShownAmount = getStateSignature(appState);
           renderFreshDonation();
-          const pct = computePercent(appState.currentAmount, appState.targetAmount);
+          const pct = computePercent(appState);
           animateLiveUpdate(prevRaw, pct.raw, pct.clamped, pct.display);
         }
       }, 15000);

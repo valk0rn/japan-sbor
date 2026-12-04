@@ -64,7 +64,7 @@
     <div class="w-full max-w-md rounded-2xl bg-[#11064a] border border-white/15 p-7 shadow-2xl">
       <div class="mb-6">
         <h1 class="text-xl font-bold text-white">Вход в админ-панель</h1>
-        <p class="text-xs text-indigo-200/75 mt-1">Следующая экспедиция в Японию</p>
+        <p class="text-xs text-indigo-200/75 mt-1">Следующая экспедиция в Японию (AES-256)</p>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
@@ -83,7 +83,7 @@
         </button>
       </form>
       <p class="mt-5 pt-4 border-t border-white/10 text-xs text-indigo-200/75">
-        Демо-доступ: <code>admin</code> / <code>japan2025</code>. Смените хеш <code>DEFAULT_AUTH_HASH</code> после входа.
+        Демо-доступ: <code>admin</code> / <code>japan2025</code>. Ваш пароль также шифрует рублёвые суммы в <code>data.json</code>.
       </p>
     </div>
   </section>
@@ -94,7 +94,7 @@
       <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/15">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-white">Панель администратора</h1>
-          <p class="text-xs sm:text-sm text-indigo-200/75">Добавление свежих донатов из Boosty, Tribute и VK</p>
+          <p class="text-xs sm:text-sm text-indigo-200/75">Суммы в data.json шифруются (AES-256), коммиты скрыты («Update»)</p>
         </div>
         <div class="flex items-center gap-2.5">
           <a href="https://valk0rn.github.io/japan-sbor/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold transition">
@@ -107,7 +107,7 @@
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left 7 cols: Fresh Donation Double Inputs + Save + Credits Reminder -->
+        <!-- Left 7 cols -->
         <div class="lg:col-span-7 space-y-6">
           <form id="donationForm" class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
             <div>
@@ -118,101 +118,70 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <!-- Boosty double box -->
               <div class="rounded-xl bg-[#080230]/80 border border-orange-400/25 p-3.5 space-y-2.5">
                 <div class="text-xs font-bold uppercase tracking-wider text-orange-300">Boosty</div>
                 <div>
                   <label for="donateBoostyAmount" class="sr-only">Сумма доната Boosty (₽)</label>
-                  <input
-                    id="donateBoostyAmount"
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="+ сумма, ₽"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
-                  />
+                  <input id="donateBoostyAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="+ сумма, ₽" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums" />
                 </div>
                 <div>
                   <label for="donateBoostyDonor" class="sr-only">Имя/ник донатера Boosty</label>
-                  <input
-                    id="donateBoostyDonor"
-                    type="text"
-                    maxlength="60"
-                    placeholder="Имя / ник донатера"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
-                  />
+                  <input id="donateBoostyDonor" type="text" maxlength="60" placeholder="Имя / ник донатера" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]" />
                 </div>
               </div>
 
-              <!-- Tribute double box -->
               <div class="rounded-xl bg-[#080230]/80 border border-sky-400/25 p-3.5 space-y-2.5">
                 <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Tribute</div>
                 <div>
                   <label for="donateTributeAmount" class="sr-only">Сумма доната Tribute (₽)</label>
-                  <input
-                    id="donateTributeAmount"
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="+ сумма, ₽"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
-                  />
+                  <input id="donateTributeAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="+ сумма, ₽" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums" />
                 </div>
                 <div>
                   <label for="donateTributeDonor" class="sr-only">Имя/ник донатера Tribute</label>
-                  <input
-                    id="donateTributeDonor"
-                    type="text"
-                    maxlength="60"
-                    placeholder="Имя / ник донатера"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
-                  />
+                  <input id="donateTributeDonor" type="text" maxlength="60" placeholder="Имя / ник донатера" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]" />
                 </div>
               </div>
 
-              <!-- VK double box -->
               <div class="rounded-xl bg-[#080230]/80 border border-indigo-400/25 p-3.5 space-y-2.5">
                 <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">VK</div>
                 <div>
                   <label for="donateVkAmount" class="sr-only">Сумма доната VK (₽)</label>
-                  <input
-                    id="donateVkAmount"
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="+ сумма, ₽"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
-                  />
+                  <input id="donateVkAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="+ сумма, ₽" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums" />
                 </div>
                 <div>
                   <label for="donateVkDonor" class="sr-only">Имя/ник донатера VK</label>
-                  <input
-                    id="donateVkDonor"
-                    type="text"
-                    maxlength="60"
-                    placeholder="Имя / ник донатера"
-                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
-                  />
+                  <input id="donateVkDonor" type="text" maxlength="60" placeholder="Имя / ник донатера" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]" />
                 </div>
               </div>
             </div>
 
-            <!-- Target Goal -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-white/10">
-              <label for="inputTargetAmount" class="text-xs font-bold uppercase tracking-wider text-indigo-200">Итоговая цель сбора (₽)</label>
-              <input
-                id="inputTargetAmount"
-                type="number"
-                min="1"
-                step="1000"
-                inputmode="numeric"
-                placeholder="770000"
-                class="sm:w-48 rounded-xl bg-[#080230] border border-white/15 px-4 py-2 text-sm font-bold text-white placeholder-white/40 focus:outline-none focus:border-[#008b68] tabular-nums"
-              />
-            </div>
+            <!-- Collapsible manual totals calibration (handy after recreating repo) -->
+            <details class="rounded-xl bg-[#080230]/60 border border-white/10 px-4 py-2.5">
+              <summary class="text-xs font-bold text-indigo-200/85 cursor-pointer select-none">
+                Скорректировать базовые суммы по площадкам и цель (при необходимости)
+              </summary>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 pb-1">
+                <div>
+                  <label for="baseBoosty" class="block text-[10px] text-orange-300 mb-1">Boosty (₽)</label>
+                  <input id="baseBoosty" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                </div>
+                <div>
+                  <label for="baseTribute" class="block text-[10px] text-sky-300 mb-1">Tribute (₽)</label>
+                  <input id="baseTribute" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                </div>
+                <div>
+                  <label for="baseVk" class="block text-[10px] text-indigo-300 mb-1">VK (₽)</label>
+                  <input id="baseVk" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                </div>
+                <div>
+                  <label for="inputTargetAmount" class="block text-[10px] text-indigo-200 mb-1">Цель (₽)</label>
+                  <input id="inputTargetAmount" type="number" min="1" step="1000" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                </div>
+              </div>
+              <button id="applyBaseBtn" type="button" class="mt-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold transition">
+                Применить базовые суммы
+              </button>
+            </details>
 
             <!-- Unified Save Button -->
             <div class="flex flex-wrap gap-3 pt-1">
@@ -242,7 +211,7 @@
           <div class="rounded-2xl bg-[#11064a] border border-white/15 p-5 space-y-3">
             <h2 class="text-sm font-bold text-white">Автообновление на GitHub Pages</h2>
             <p class="text-xs text-indigo-200/75">
-              Если указаны репозиторий (<code>owner/repo</code>) и GitHub Token, кнопка <strong>«Сохранить»</strong> автоматически обновит <code>data.json</code> прямо на сайте.
+              При публикации в GitHub отправляется только зашифрованный <code>data.json</code> с нейтральным коммитом <code>Update</code> — никаких сумм в истории репозитория.
             </p>
             <input id="ghRepo" type="text" placeholder="valk0rn/japan-sbor" class="w-full rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
@@ -257,7 +226,7 @@
           </div>
         </div>
 
-        <!-- Right 5 cols: Live Gauge Preview + Platform Totals + Password Hash -->
+        <!-- Right 5 cols -->
         <div class="lg:col-span-5 space-y-6">
           <div class="rounded-2xl bg-[#11064a] border border-white/15 p-6 text-center space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Предпросмотр диаграммы</div>
@@ -307,7 +276,7 @@
               Сгенерировать SHA-256 хеш
             </button>
             <div id="hashResultBox" class="hidden rounded-lg bg-[#080230] border border-white/10 p-2.5 space-y-1">
-              <div class="text-[11px] text-indigo-300">Вставьте в <code>DEFAULT_AUTH_HASH</code> в <code>admin.html</code>:</div>
+              <div class="text-[11px] text-indigo-300">Вставьте в <code>DEFAULT_AUTH_HASH</code> в <code>admin.html</code> и нажмите «Сохранить» для перешифровки <code>data.json</code>:</div>
               <code id="hashResultValue" class="block text-[10px] break-all text-emerald-300 font-mono select-all"></code>
             </div>
           </div>
@@ -338,6 +307,7 @@
       const AUTH_HASH_KEY = 'japan_expedition_auth_hash_v1';
       const GH_CONFIG_KEY = 'japan_expedition_gh_cfg_v1';
       const SESSION_KEY = 'japan_expedition_admin_session';
+      const SESSION_PASS_KEY = 'japan_expedition_vault_pass';
       const ARC_LENGTH = Math.PI * 150;
 
       let appState = normalizeState(DEFAULT_STATE);
@@ -346,6 +316,63 @@
       function safeGet(s, k) { try { return s.getItem(k); } catch (_) { return null; } }
       function safeSet(s, k, v) { try { s.setItem(k, v); } catch (_) {} }
       function safeRemove(s, k) { try { s.removeItem(k); } catch (_) {} }
+
+      function toBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function fromBase64(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function deriveAesKey(passphrase) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(passphrase || 'japan2025'),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: enc.encode('japan-sbor-vault-v1'), iterations: 100000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptVault(secretObj, passphrase) {
+        const key = await deriveAesKey(passphrase);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plaintext = new TextEncoder().encode(JSON.stringify(secretObj));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+        return {
+          iv: toBase64(iv),
+          data: toBase64(new Uint8Array(cipher))
+        };
+      }
+
+      async function decryptVault(vaultObj, passphrase) {
+        if (!vaultObj || !vaultObj.iv || !vaultObj.data) return null;
+        try {
+          const key = await deriveAesKey(passphrase);
+          const plain = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: fromBase64(vaultObj.iv) },
+            key,
+            fromBase64(vaultObj.data)
+          );
+          return JSON.parse(new TextDecoder().decode(plain));
+        } catch (_) {
+          return null;
+        }
+      }
 
       function normalizeState(raw) {
         const merged = Object.assign({}, DEFAULT_STATE, raw || {});
@@ -379,6 +406,22 @@
         };
       }
 
+      async function buildPublicDataJson() {
+        const pct = computePercent(appState.currentAmount, appState.targetAmount);
+        const pass = safeGet(sessionStorage, SESSION_PASS_KEY) || 'japan2025';
+        const vault = await encryptVault({
+          currentAmount: appState.currentAmount,
+          targetAmount: appState.targetAmount,
+          sources: appState.sources
+        }, pass);
+        return {
+          title: appState.title || DEFAULT_STATE.title,
+          percent: pct.truncated,
+          lastDonation: appState.lastDonation,
+          vault
+        };
+      }
+
       async function sha256Hex(msg) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -388,8 +431,10 @@
         const t = Number(targ) > 0 ? Number(targ) : 1;
         const c = Math.max(0, Number(curr) || 0);
         const raw = (c / t) * 100;
+        const truncated = Math.floor(raw * 100) / 100;
         return {
-          display: (Math.floor(raw * 100) / 100).toFixed(2).replace('.', ',') + '%',
+          truncated,
+          display: truncated.toFixed(2).replace('.', ',') + '%',
           clamped: Math.max(0, Math.min(100, raw))
         };
       }
@@ -411,9 +456,6 @@
         const bAdd = Math.max(0, Math.round(Number(document.getElementById('donateBoostyAmount').value) || 0));
         const tAdd = Math.max(0, Math.round(Number(document.getElementById('donateTributeAmount').value) || 0));
         const vAdd = Math.max(0, Math.round(Number(document.getElementById('donateVkAmount').value) || 0));
-        const gRaw = document.getElementById('inputTargetAmount').value.trim();
-        const target = gRaw !== '' ? Math.max(1, Math.round(Number(gRaw) || 770000)) : appState.targetAmount;
-
         const boosty = appState.sources.boosty + bAdd;
         const tribute = appState.sources.tribute + tAdd;
         const vk = appState.sources.vk + vAdd;
@@ -425,8 +467,15 @@
           tribute,
           vk,
           total: boosty + tribute + vk,
-          target
+          target: appState.targetAmount
         };
+      }
+
+      function syncBaseInputs() {
+        document.getElementById('baseBoosty').value = appState.sources.boosty;
+        document.getElementById('baseTribute').value = appState.sources.tribute;
+        document.getElementById('baseVk').value = appState.sources.vk;
+        document.getElementById('inputTargetAmount').value = appState.targetAmount;
       }
 
       function updateCreditsUi(checked) {
@@ -476,10 +525,9 @@
       }
 
       function clearDonationInputs() {
-        ['donateBoostyAmount', 'donateBoostyDonor', 'donateTributeAmount', 'donateTributeDonor', 'donateVkAmount', 'donateVkDonor', 'inputTargetAmount'].forEach((id) => {
+        ['donateBoostyAmount', 'donateBoostyDonor', 'donateTributeAmount', 'donateTributeDonor', 'donateVkAmount', 'donateVkDonor'].forEach((id) => {
           document.getElementById(id).value = '';
         });
-        document.getElementById('inputTargetAmount').placeholder = String(appState.targetAmount);
       }
 
       function commitDonationsToState() {
@@ -514,6 +562,7 @@
 
         safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
         clearDonationInputs();
+        syncBaseInputs();
         updatePreview();
         renderFreshDonationBanner();
       }
@@ -532,23 +581,21 @@
           return false;
         }
         st.className = 'text-xs rounded-lg px-3 py-2 bg-indigo-950/70 text-indigo-200';
-        st.textContent = 'Публикация data.json в GitHub...';
+        st.textContent = 'Шифрование и публикация data.json в GitHub...';
         try {
+          const publicPayload = await buildPublicDataJson();
           const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
           let sha;
           const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
             headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
           });
           if (getRes.ok) sha = (await getRes.json()).sha;
-          const content = btoa(unescape(encodeURIComponent(JSON.stringify(appState, null, 2))));
-          const msgExtra = appState.lastDonation
-            ? ` — ${appState.lastDonation.service}: ${appState.lastDonation.donor} +${appState.lastDonation.amount} ₽`
-            : '';
+          const content = btoa(unescape(encodeURIComponent(JSON.stringify(publicPayload, null, 2))));
           const putRes = await fetch(apiUrl, {
             method: 'PUT',
             headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              message: `Обновление сбора: ${appState.currentAmount} ₽${msgExtra}`,
+              message: 'Update',
               content,
               branch,
               sha
@@ -556,7 +603,7 @@
           });
           if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `HTTP ${putRes.status}`);
           st.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-950/70 text-emerald-200';
-          st.textContent = `Готово! Итого ${formatRub(appState.currentAmount)} опубликовано в GitHub.`;
+          st.textContent = 'Готово! Зашифрованный data.json опубликован в GitHub (коммит: Update).';
           showToast('Сохранено и опубликовано в GitHub!');
           return true;
         } catch (err) {
@@ -575,7 +622,18 @@
         if (window.location.protocol === 'https:' && window.location.hostname && !window.location.hostname.includes('googleusercontent')) {
           try {
             const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
-            if (res.ok) appState = normalizeState(await res.json());
+            if (res.ok) {
+              const remote = await res.json();
+              if (remote && remote.vault) {
+                const pass = safeGet(sessionStorage, SESSION_PASS_KEY) || 'japan2025';
+                const decrypted = await decryptVault(remote.vault, pass);
+                if (decrypted) {
+                  appState = normalizeState(Object.assign({}, remote, decrypted));
+                }
+              } else if (remote && typeof remote.currentAmount === 'number') {
+                appState = normalizeState(remote);
+              }
+            }
           } catch (_) {}
         }
 
@@ -591,6 +649,7 @@
         }
 
         clearDonationInputs();
+        syncBaseInputs();
         updatePreview();
         renderFreshDonationBanner();
       }
@@ -609,6 +668,7 @@
         const expected = safeGet(localStorage, AUTH_HASH_KEY) || DEFAULT_AUTH_HASH;
         if ((await sha256Hex(`${u}:${p}`)) === expected) {
           safeSet(sessionStorage, SESSION_KEY, 'ok');
+          safeSet(sessionStorage, SESSION_PASS_KEY, p);
           document.getElementById('loginPassword').value = '';
           renderView();
         } else {
@@ -618,11 +678,25 @@
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
         safeRemove(sessionStorage, SESSION_KEY);
+        safeRemove(sessionStorage, SESSION_PASS_KEY);
         renderView();
       });
 
-      ['donateBoostyAmount', 'donateTributeAmount', 'donateVkAmount', 'inputTargetAmount'].forEach((id) => {
+      ['donateBoostyAmount', 'donateTributeAmount', 'donateVkAmount'].forEach((id) => {
         document.getElementById(id).addEventListener('input', updatePreview);
+      });
+
+      document.getElementById('applyBaseBtn').addEventListener('click', () => {
+        const b = Math.max(0, Math.round(Number(document.getElementById('baseBoosty').value) || 0));
+        const t = Math.max(0, Math.round(Number(document.getElementById('baseTribute').value) || 0));
+        const v = Math.max(0, Math.round(Number(document.getElementById('baseVk').value) || 0));
+        const g = Math.max(1, Math.round(Number(document.getElementById('inputTargetAmount').value) || 770000));
+        appState.sources = { boosty: b, tribute: t, vk: v };
+        appState.currentAmount = b + t + v;
+        appState.targetAmount = g;
+        safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
+        updatePreview();
+        showToast('Базовые суммы обновлены — нажмите «Сохранить» для публикации');
       });
 
       document.getElementById('creditsCheckbox').addEventListener('change', (e) => {
@@ -646,14 +720,15 @@
           await publishToGithub('saveStatusMsg');
         } else {
           saveSt.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-950/70 text-emerald-200';
-          saveSt.textContent = `Сумма ${formatRub(appState.currentAmount)} сохранена локально. Укажите GitHub Token ниже для автопубликации на сайт.`;
+          saveSt.textContent = `Сумма ${formatRub(appState.currentAmount)} сохранена локально. Укажите GitHub Token ниже для автопубликации.`;
           showToast(`Сохранено: ${formatRub(appState.currentAmount)}`);
         }
       });
 
-      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      document.getElementById('downloadJsonBtn').addEventListener('click', async () => {
         commitDonationsToState();
-        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const publicPayload = await buildPublicDataJson();
+        const blob = new Blob([JSON.stringify(publicPayload, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'data.json';
@@ -661,7 +736,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(a.href);
-        showToast('Файл data.json скачан');
+        showToast('Зашифрованный data.json скачан');
       });
 
       document.getElementById('publishGithubBtn').addEventListener('click', async () => {
@@ -675,9 +750,10 @@
         if (!u || !p) return;
         const h = await sha256Hex(`${u}:${p}`);
         safeSet(localStorage, AUTH_HASH_KEY, h);
+        safeSet(sessionStorage, SESSION_PASS_KEY, p);
         document.getElementById('hashResultValue').textContent = h;
         document.getElementById('hashResultBox').classList.remove('hidden');
-        showToast('Хеш сгенерирован');
+        showToast('Хеш сгенерирован и ключ шифрования обновлён');
       });
 
       renderView();
