@@ -109,7 +109,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left 7 cols -->
         <div class="lg:col-span-7 space-y-6">
-          <form id="donationForm" class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
+          <form id="donationForm" novalidate class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
             <div>
               <h2 class="text-base font-bold text-white">Добавить свежий донат</h2>
               <p class="text-xs text-indigo-200/70 mt-1">
@@ -155,32 +155,28 @@
               </div>
             </div>
 
-            <!-- Collapsible manual totals calibration (handy after recreating repo) -->
+            <!-- Collapsible manual totals calibration (supports both increase and decrease/annulment) -->
             <details class="rounded-xl bg-[#080230]/60 border border-white/10 px-4 py-2.5">
               <summary class="text-xs font-bold text-indigo-200/85 cursor-pointer select-none">
-                Скорректировать базовые суммы по площадкам и цель (при необходимости)
+                Скорректировать базовые суммы по площадкам (при необходимости)
               </summary>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 pb-1">
+              <p class="text-[11px] text-indigo-200/65 mt-2">
+                Можно изменить любую из трёх сумм как в плюс, так и в минус (например, при отмене доната), затем нажмите «Сохранить».
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2.5 pb-1">
                 <div>
                   <label for="baseBoosty" class="block text-[10px] text-orange-300 mb-1">Boosty (₽)</label>
-                  <input id="baseBoosty" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                  <input id="baseBoosty" type="number" step="any" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
                 </div>
                 <div>
                   <label for="baseTribute" class="block text-[10px] text-sky-300 mb-1">Tribute (₽)</label>
-                  <input id="baseTribute" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                  <input id="baseTribute" type="number" step="any" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
                 </div>
                 <div>
                   <label for="baseVk" class="block text-[10px] text-indigo-300 mb-1">VK (₽)</label>
-                  <input id="baseVk" type="number" min="0" step="1" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
-                </div>
-                <div>
-                  <label for="inputTargetAmount" class="block text-[10px] text-indigo-200 mb-1">Цель (₽)</label>
-                  <input id="inputTargetAmount" type="number" min="1" step="1000" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
+                  <input id="baseVk" type="number" step="any" class="w-full rounded-lg bg-[#11064a] border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white tabular-nums" />
                 </div>
               </div>
-              <button id="applyBaseBtn" type="button" class="mt-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold transition">
-                Применить базовые суммы
-              </button>
             </details>
 
             <!-- Unified Save Button -->
@@ -452,13 +448,23 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
       }
 
+      function parseBaseVal(id, fallback) {
+        const raw = document.getElementById(id).value.trim();
+        if (raw === '' || raw === '-') return fallback;
+        const num = Number(raw);
+        return Number.isFinite(num) ? Math.round(num) : fallback;
+      }
+
       function getPendingDonations() {
+        const bBase = parseBaseVal('baseBoosty', appState.sources.boosty);
+        const tBase = parseBaseVal('baseTribute', appState.sources.tribute);
+        const vBase = parseBaseVal('baseVk', appState.sources.vk);
         const bAdd = Math.max(0, Math.round(Number(document.getElementById('donateBoostyAmount').value) || 0));
         const tAdd = Math.max(0, Math.round(Number(document.getElementById('donateTributeAmount').value) || 0));
         const vAdd = Math.max(0, Math.round(Number(document.getElementById('donateVkAmount').value) || 0));
-        const boosty = appState.sources.boosty + bAdd;
-        const tribute = appState.sources.tribute + tAdd;
-        const vk = appState.sources.vk + vAdd;
+        const boosty = bBase + bAdd;
+        const tribute = tBase + tAdd;
+        const vk = vBase + vAdd;
         return {
           bAdd,
           tAdd,
@@ -467,7 +473,7 @@
           tribute,
           vk,
           total: boosty + tribute + vk,
-          target: appState.targetAmount
+          target: appState.targetAmount || DEFAULT_STATE.targetAmount
         };
       }
 
@@ -475,7 +481,6 @@
         document.getElementById('baseBoosty').value = appState.sources.boosty;
         document.getElementById('baseTribute').value = appState.sources.tribute;
         document.getElementById('baseVk').value = appState.sources.vk;
-        document.getElementById('inputTargetAmount').value = appState.targetAmount;
       }
 
       function updateCreditsUi(checked) {
@@ -682,21 +687,8 @@
         renderView();
       });
 
-      ['donateBoostyAmount', 'donateTributeAmount', 'donateVkAmount'].forEach((id) => {
+      ['donateBoostyAmount', 'donateTributeAmount', 'donateVkAmount', 'baseBoosty', 'baseTribute', 'baseVk'].forEach((id) => {
         document.getElementById(id).addEventListener('input', updatePreview);
-      });
-
-      document.getElementById('applyBaseBtn').addEventListener('click', () => {
-        const b = Math.max(0, Math.round(Number(document.getElementById('baseBoosty').value) || 0));
-        const t = Math.max(0, Math.round(Number(document.getElementById('baseTribute').value) || 0));
-        const v = Math.max(0, Math.round(Number(document.getElementById('baseVk').value) || 0));
-        const g = Math.max(1, Math.round(Number(document.getElementById('inputTargetAmount').value) || 770000));
-        appState.sources = { boosty: b, tribute: t, vk: v };
-        appState.currentAmount = b + t + v;
-        appState.targetAmount = g;
-        safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
-        updatePreview();
-        showToast('Базовые суммы обновлены — нажмите «Сохранить» для публикации');
       });
 
       document.getElementById('creditsCheckbox').addEventListener('change', (e) => {
