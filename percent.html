@@ -225,7 +225,7 @@
           const pct = computePercent(appState.currentAmount, appState.targetAmount);
           animateValue(currentDisplayedRaw, pct.raw, pct.display, 1400);
         }
-      }, 30000);
+      }, 15000);
 
       // Refresh latest value silently when OBS switches back to the scene
       document.addEventListener('visibilitychange', async function () {

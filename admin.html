@@ -30,14 +30,6 @@
       color: #fff;
       font-family: 'Story', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .source-input::placeholder {
-      color: rgba(110, 231, 183, 0.42);
-      font-weight: 700;
-    }
-    .target-input::placeholder {
-      color: rgba(255, 255, 255, 0.38);
-      font-weight: 700;
-    }
     .gauge-arc-fill {
       transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -102,7 +94,7 @@
       <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/15">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-white">Панель администратора</h1>
-          <p class="text-xs sm:text-sm text-indigo-200/75">Суммирование сборов из Boosty, Tribute и VK</p>
+          <p class="text-xs sm:text-sm text-indigo-200/75">Добавление свежих донатов из Boosty, Tribute и VK</p>
         </div>
         <div class="flex items-center gap-2.5">
           <a href="https://valk0rn.github.io/japan-sbor/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold transition">
@@ -115,63 +107,97 @@
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left 7 cols: Three Source Inputs + Save + GitHub Sync -->
+        <!-- Left 7 cols: Fresh Donation Double Inputs + Save + Credits Reminder -->
         <div class="lg:col-span-7 space-y-6">
-          <form id="sourcesForm" class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
+          <form id="donationForm" class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
             <div>
-              <h2 class="text-base font-bold text-white">Суммы по площадкам</h2>
+              <h2 class="text-base font-bold text-white">Добавить свежий донат</h2>
               <p class="text-xs text-indigo-200/70 mt-1">
-                В каждом окошке полупрозрачно показана текущая сохранённая цифра. Впишите новые значения там, где они изменились, и нажмите «Сохранить» — пустые поля сохранят прежнюю сумму.
+                Введите сумму пришедшего доната и имя/ник донатера в нужной площадке — сумма автоматически прибавится к общему сбору.
               </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label for="inputBoosty" class="block text-xs font-bold uppercase tracking-wider text-orange-300 mb-1.5">Из Boosty (₽)</label>
-                <input
-                  id="inputBoosty"
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="195161"
-                  class="source-input w-full rounded-xl bg-[#080230] border border-white/20 px-4 py-3 text-lg font-bold text-emerald-300 focus:outline-none focus:border-[#008b68] focus:ring-2 focus:ring-[#008b68]/30 tabular-nums"
-                />
+              <!-- Boosty double box -->
+              <div class="rounded-xl bg-[#080230]/80 border border-orange-400/25 p-3.5 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-orange-300">Boosty</div>
+                <div>
+                  <label for="donateBoostyAmount" class="sr-only">Сумма доната Boosty (₽)</label>
+                  <input
+                    id="donateBoostyAmount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="+ сумма, ₽"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="donateBoostyDonor" class="sr-only">Имя/ник донатера Boosty</label>
+                  <input
+                    id="donateBoostyDonor"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Имя / ник донатера"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label for="inputTribute" class="block text-xs font-bold uppercase tracking-wider text-sky-300 mb-1.5">Из Tribute (₽)</label>
-                <input
-                  id="inputTribute"
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="0"
-                  class="source-input w-full rounded-xl bg-[#080230] border border-white/20 px-4 py-3 text-lg font-bold text-emerald-300 focus:outline-none focus:border-[#008b68] focus:ring-2 focus:ring-[#008b68]/30 tabular-nums"
-                />
+              <!-- Tribute double box -->
+              <div class="rounded-xl bg-[#080230]/80 border border-sky-400/25 p-3.5 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Tribute</div>
+                <div>
+                  <label for="donateTributeAmount" class="sr-only">Сумма доната Tribute (₽)</label>
+                  <input
+                    id="donateTributeAmount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="+ сумма, ₽"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="donateTributeDonor" class="sr-only">Имя/ник донатера Tribute</label>
+                  <input
+                    id="donateTributeDonor"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Имя / ник донатера"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label for="inputVk" class="block text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1.5">Из VK (₽)</label>
-                <input
-                  id="inputVk"
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="0"
-                  class="source-input w-full rounded-xl bg-[#080230] border border-white/20 px-4 py-3 text-lg font-bold text-emerald-300 focus:outline-none focus:border-[#008b68] focus:ring-2 focus:ring-[#008b68]/30 tabular-nums"
-                />
+              <!-- VK double box -->
+              <div class="rounded-xl bg-[#080230]/80 border border-indigo-400/25 p-3.5 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">VK</div>
+                <div>
+                  <label for="donateVkAmount" class="sr-only">Сумма доната VK (₽)</label>
+                  <input
+                    id="donateVkAmount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="+ сумма, ₽"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2.5 text-base font-bold text-emerald-300 placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68] tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="donateVkDonor" class="sr-only">Имя/ник донатера VK</label>
+                  <input
+                    id="donateVkDonor"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Имя / ник донатера"
+                    class="w-full rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-indigo-300/40 focus:outline-none focus:border-[#008b68]"
+                  />
+                </div>
               </div>
-            </div>
-
-            <!-- Live Sum Breakdown Bar -->
-            <div class="rounded-xl bg-[#080230]/90 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs text-indigo-200/80">
-                Итоговая сумма (Boosty + Tribute + VK):
-              </div>
-              <div id="liveSumText" class="text-lg font-bold text-emerald-300 tabular-nums">195 161 ₽</div>
             </div>
 
             <!-- Target Goal -->
@@ -184,7 +210,7 @@
                 step="1000"
                 inputmode="numeric"
                 placeholder="770000"
-                class="target-input sm:w-48 rounded-xl bg-[#080230] border border-white/15 px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#008b68] tabular-nums"
+                class="sm:w-48 rounded-xl bg-[#080230] border border-white/15 px-4 py-2 text-sm font-bold text-white placeholder-white/40 focus:outline-none focus:border-[#008b68] tabular-nums"
               />
             </div>
 
@@ -197,6 +223,18 @@
                 Скачать data.json
               </button>
             </div>
+
+            <!-- Fresh Donation Notification & Credits Checklist -->
+            <div id="freshDonationBanner" class="hidden rounded-xl bg-[#080230] border border-white/15 p-4 space-y-2.5">
+              <div id="freshDonationSummary" class="text-sm sm:text-base font-bold text-white leading-snug"></div>
+              <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="creditsCheckbox" type="checkbox" class="w-4 h-4 rounded accent-[#008b68] cursor-pointer" />
+                <span id="creditsReminderText" class="text-xs sm:text-sm font-bold text-rose-400">
+                  Добавь ник донатера в титры программы!
+                </span>
+              </label>
+            </div>
+
             <div id="saveStatusMsg" class="hidden text-xs rounded-lg px-3 py-2"></div>
           </form>
 
@@ -219,7 +257,7 @@
           </div>
         </div>
 
-        <!-- Right 5 cols: Live Gauge Preview + Password Hash -->
+        <!-- Right 5 cols: Live Gauge Preview + Platform Totals + Password Hash -->
         <div class="lg:col-span-5 space-y-6">
           <div class="rounded-2xl bg-[#11064a] border border-white/15 p-6 text-center space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Предпросмотр диаграммы</div>
@@ -291,10 +329,12 @@
           boosty: 195161,
           tribute: 0,
           vk: 0
-        }
+        },
+        lastDonation: null
       };
       const DEFAULT_AUTH_HASH = '1aa600edbfd232586f0b940c7e87cc254b92f8dd13107c9c9b7cc2e03cad4da1';
       const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
+      const CREDITS_KEY = 'japan_expedition_credits_done_v1';
       const AUTH_HASH_KEY = 'japan_expedition_auth_hash_v1';
       const GH_CONFIG_KEY = 'japan_expedition_gh_cfg_v1';
       const SESSION_KEY = 'japan_expedition_admin_session';
@@ -321,11 +361,21 @@
           const legacyCurr = Math.max(0, Math.round(Number(merged.currentAmount) || 0));
           sources = { boosty: legacyCurr, tribute: 0, vk: 0 };
         }
+        let lastDonation = null;
+        if (raw && raw.lastDonation && typeof raw.lastDonation === 'object' && Number(raw.lastDonation.amount) > 0) {
+          lastDonation = {
+            service: String(raw.lastDonation.service || 'Boosty'),
+            donor: String(raw.lastDonation.donor || 'Аноним'),
+            amount: Math.max(0, Math.round(Number(raw.lastDonation.amount) || 0)),
+            timestamp: Number(raw.lastDonation.timestamp) || 0
+          };
+        }
         return {
           title: merged.title || DEFAULT_STATE.title,
           currentAmount: sources.boosty + sources.tribute + sources.vk,
           targetAmount: target,
-          sources
+          sources,
+          lastDonation
         };
       }
 
@@ -357,41 +407,60 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
       }
 
-      function getEffectiveValues() {
-        const bRaw = document.getElementById('inputBoosty').value.trim();
-        const tRaw = document.getElementById('inputTribute').value.trim();
-        const vRaw = document.getElementById('inputVk').value.trim();
+      function getPendingDonations() {
+        const bAdd = Math.max(0, Math.round(Number(document.getElementById('donateBoostyAmount').value) || 0));
+        const tAdd = Math.max(0, Math.round(Number(document.getElementById('donateTributeAmount').value) || 0));
+        const vAdd = Math.max(0, Math.round(Number(document.getElementById('donateVkAmount').value) || 0));
         const gRaw = document.getElementById('inputTargetAmount').value.trim();
-
-        const boosty = bRaw !== '' ? Math.max(0, Math.round(Number(bRaw) || 0)) : appState.sources.boosty;
-        const tribute = tRaw !== '' ? Math.max(0, Math.round(Number(tRaw) || 0)) : appState.sources.tribute;
-        const vk = vRaw !== '' ? Math.max(0, Math.round(Number(vRaw) || 0)) : appState.sources.vk;
         const target = gRaw !== '' ? Math.max(1, Math.round(Number(gRaw) || 770000)) : appState.targetAmount;
-        return { boosty, tribute, vk, total: boosty + tribute + vk, target };
+
+        const boosty = appState.sources.boosty + bAdd;
+        const tribute = appState.sources.tribute + tAdd;
+        const vk = appState.sources.vk + vAdd;
+        return {
+          bAdd,
+          tAdd,
+          vAdd,
+          boosty,
+          tribute,
+          vk,
+          total: boosty + tribute + vk,
+          target
+        };
       }
 
-      function syncPlaceholdersAndClearInputs() {
-        const inpB = document.getElementById('inputBoosty');
-        const inpT = document.getElementById('inputTribute');
-        const inpV = document.getElementById('inputVk');
-        const inpG = document.getElementById('inputTargetAmount');
+      function updateCreditsUi(checked) {
+        const cb = document.getElementById('creditsCheckbox');
+        const txt = document.getElementById('creditsReminderText');
+        cb.checked = Boolean(checked);
+        if (checked) {
+          txt.textContent = 'Ник донатера добавлен в титры программы';
+          txt.className = 'text-xs sm:text-sm font-bold text-emerald-300';
+        } else {
+          txt.textContent = 'Добавь ник донатера в титры программы!';
+          txt.className = 'text-xs sm:text-sm font-bold text-rose-400';
+        }
+      }
 
-        inpB.value = '';
-        inpT.value = '';
-        inpV.value = '';
-        inpG.value = '';
+      function renderFreshDonationBanner() {
+        const box = document.getElementById('freshDonationBanner');
+        const sumEl = document.getElementById('freshDonationSummary');
+        const ld = appState.lastDonation;
+        if (!ld || !ld.amount) {
+          box.classList.add('hidden');
+          return;
+        }
+        sumEl.textContent = `Свежий донат на ${ld.service}: ${ld.donor}, ${formatRub(ld.amount)}`;
+        box.classList.remove('hidden');
 
-        inpB.placeholder = String(appState.sources.boosty);
-        inpT.placeholder = String(appState.sources.tribute);
-        inpV.placeholder = String(appState.sources.vk);
-        inpG.placeholder = String(appState.targetAmount);
+        const doneTs = Number(safeGet(localStorage, CREDITS_KEY)) || 0;
+        updateCreditsUi(doneTs > 0 && doneTs === ld.timestamp);
       }
 
       function updatePreview() {
-        const vals = getEffectiveValues();
+        const vals = getPendingDonations();
         const pct = computePercent(vals.total, vals.target);
 
-        document.getElementById('liveSumText').textContent = formatRub(vals.total);
         document.getElementById('previewPercent').textContent = pct.display;
         document.getElementById('previewCollected').textContent = formatRub(vals.total);
         document.getElementById('previewRemaining').textContent = formatRub(Math.max(0, vals.target - vals.total));
@@ -406,8 +475,31 @@
         needle.style.transform = `rotate(${-90 + (pct.clamped / 100) * 180}deg)`;
       }
 
-      function commitFormToState() {
-        const vals = getEffectiveValues();
+      function clearDonationInputs() {
+        ['donateBoostyAmount', 'donateBoostyDonor', 'donateTributeAmount', 'donateTributeDonor', 'donateVkAmount', 'donateVkDonor', 'inputTargetAmount'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('inputTargetAmount').placeholder = String(appState.targetAmount);
+      }
+
+      function commitDonationsToState() {
+        const vals = getPendingDonations();
+        let newLast = appState.lastDonation;
+        const nowTs = Date.now();
+
+        if (vals.bAdd > 0) {
+          const donor = document.getElementById('donateBoostyDonor').value.trim() || 'Аноним';
+          newLast = { service: 'Boosty', donor, amount: vals.bAdd, timestamp: nowTs };
+        }
+        if (vals.tAdd > 0) {
+          const donor = document.getElementById('donateTributeDonor').value.trim() || 'Аноним';
+          newLast = { service: 'Tribute', donor, amount: vals.tAdd, timestamp: nowTs };
+        }
+        if (vals.vAdd > 0) {
+          const donor = document.getElementById('donateVkDonor').value.trim() || 'Аноним';
+          newLast = { service: 'VK', donor, amount: vals.vAdd, timestamp: nowTs };
+        }
+
         appState = {
           title: appState.title || DEFAULT_STATE.title,
           currentAmount: vals.total,
@@ -416,11 +508,14 @@
             boosty: vals.boosty,
             tribute: vals.tribute,
             vk: vals.vk
-          }
+          },
+          lastDonation: newLast
         };
+
         safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
-        syncPlaceholdersAndClearInputs();
+        clearDonationInputs();
         updatePreview();
+        renderFreshDonationBanner();
       }
 
       async function publishToGithub(statusTargetId) {
@@ -446,11 +541,14 @@
           });
           if (getRes.ok) sha = (await getRes.json()).sha;
           const content = btoa(unescape(encodeURIComponent(JSON.stringify(appState, null, 2))));
+          const msgExtra = appState.lastDonation
+            ? ` — ${appState.lastDonation.service}: ${appState.lastDonation.donor} +${appState.lastDonation.amount} ₽`
+            : '';
           const putRes = await fetch(apiUrl, {
             method: 'PUT',
             headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              message: `Обновление суммы: ${appState.currentAmount} ₽ (Boosty ${appState.sources.boosty}, Tribute ${appState.sources.tribute}, VK ${appState.sources.vk})`,
+              message: `Обновление сбора: ${appState.currentAmount} ₽${msgExtra}`,
               content,
               branch,
               sha
@@ -492,8 +590,9 @@
           } catch (_) {}
         }
 
-        syncPlaceholdersAndClearInputs();
+        clearDonationInputs();
         updatePreview();
+        renderFreshDonationBanner();
       }
 
       function renderView() {
@@ -522,14 +621,23 @@
         renderView();
       });
 
-      ['inputBoosty', 'inputTribute', 'inputVk', 'inputTargetAmount'].forEach((id) => {
+      ['donateBoostyAmount', 'donateTributeAmount', 'donateVkAmount', 'inputTargetAmount'].forEach((id) => {
         document.getElementById(id).addEventListener('input', updatePreview);
       });
 
-      // Unified "Сохранить" button: commits 3 sources, sums them, and auto-publishes to GitHub if token is configured
-      document.getElementById('sourcesForm').addEventListener('submit', async (e) => {
+      document.getElementById('creditsCheckbox').addEventListener('change', (e) => {
+        const checked = e.target.checked;
+        if (checked && appState.lastDonation) {
+          safeSet(localStorage, CREDITS_KEY, String(appState.lastDonation.timestamp));
+        } else {
+          safeRemove(localStorage, CREDITS_KEY);
+        }
+        updateCreditsUi(checked);
+      });
+
+      document.getElementById('donationForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        commitFormToState();
+        commitDonationsToState();
         const repo = document.getElementById('ghRepo').value.trim();
         const token = document.getElementById('ghToken').value.trim();
         const saveSt = document.getElementById('saveStatusMsg');
@@ -544,7 +652,7 @@
       });
 
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-        commitFormToState();
+        commitDonationsToState();
         const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -557,7 +665,7 @@
       });
 
       document.getElementById('publishGithubBtn').addEventListener('click', async () => {
-        commitFormToState();
+        commitDonationsToState();
         await publishToGithub('ghStatusMsg');
       });
 
