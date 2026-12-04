@@ -1,9 +1,14 @@
 {
   "title": "Сбор на экспедицию в Японию",
   "percent": 25.34,
-  "lastDonation": null,
+  "lastDonation": {
+    "service": "Boosty",
+    "donor": "No Name",
+    "amount": 1693,
+    "timestamp": 1796427613339
+  },
   "vault": {
-    "iv": "DdwCB7xdXzVayfdh",
-    "data": "FAYgGdXl/u6N38+0tU/Hm825M5ahrygIgZEfWIaj926SPbmMPRnoPBe9s4UtvkbG+7jkCxhKMBhpJj/mTMnQib51aWg/11YJSl6vCohvh726TgMQz837XiFhYJr45Os/QCknpr+MBGzIQWqLp2CwlgZY2ZA="
+    "iv": "jIMNvLJRRj59DYKX",
+    "data": "aJCY+4tTUWxci+GbhhXes6DZuJN91aQg1Lcmfkd0MhkILpZaPVjZNEn1670j+YoTch274HcTvfVpYPp1Y9VKgmd1oJBW5rgQD5b1WPiIjZrCLgbaGbF/WH/ydndQTCAj9pPj6/nrES8FcYt/wZMZ125jOGU="
   }
 }
