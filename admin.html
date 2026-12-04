@@ -191,8 +191,11 @@
 
             <!-- Fresh Donation Notification & Credits Checklist -->
             <div id="freshDonationBanner" class="hidden rounded-xl bg-[#080230] border border-white/15 p-4 space-y-2.5">
-              <div id="freshDonationSummary" class="text-sm sm:text-base font-bold text-white leading-snug"></div>
-              <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="freshDonationSummary" class="text-sm sm:text-base font-bold text-white leading-snug"></div>
+                <span id="testCountdownBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/30 text-amber-300 tabular-nums"></span>
+              </div>
+              <label id="creditsReminderRow" class="flex items-center gap-2.5 cursor-pointer select-none">
                 <input id="creditsCheckbox" type="checkbox" class="w-4 h-4 rounded accent-[#008b68] cursor-pointer" />
                 <span id="creditsReminderText" class="text-xs sm:text-sm font-bold text-rose-400">
                   Добавь ник донатера в титры программы!
@@ -370,50 +373,86 @@
         }
       }
 
+      function isTestEntry(ld) {
+        if (!ld || typeof ld !== 'object') return false;
+        if (ld.isTest === true) return true;
+        return Number(ld.amount) === 0 && String(ld.donor || '').trim().toLowerCase() === 'тест';
+      }
+
+      function sanitizeDonation(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        const amt = Math.max(0, Math.round(Number(obj.amount) || 0));
+        const donor = String(obj.donor || 'Аноним').trim() || 'Аноним';
+        const testFlag = obj.isTest === true || (amt === 0 && donor.toLowerCase() === 'тест');
+        if (amt <= 0 && !testFlag) return null;
+        const ts = Number(obj.timestamp) || 0;
+        const out = {
+          service: String(obj.service || 'Boosty'),
+          donor,
+          amount: amt,
+          timestamp: ts
+        };
+        if (testFlag) {
+          out.isTest = true;
+          out.expiresAt = Number(obj.expiresAt) || (ts + 60000);
+        }
+        return out;
+      }
+
       function normalizeState(raw) {
         const merged = Object.assign({}, DEFAULT_STATE, raw || {});
         const target = Math.max(1, Math.round(Number(merged.targetAmount) || 770000));
         let sources;
         if (raw && raw.sources && typeof raw.sources === 'object') {
           sources = {
-            boosty: Math.max(0, Math.round(Number(raw.sources.boosty) || 0)),
-            tribute: Math.max(0, Math.round(Number(raw.sources.tribute) || 0)),
-            vk: Math.max(0, Math.round(Number(raw.sources.vk) || 0))
+            boosty: Math.round(Number(raw.sources.boosty) || 0),
+            tribute: Math.round(Number(raw.sources.tribute) || 0),
+            vk: Math.round(Number(raw.sources.vk) || 0)
           };
         } else {
           const legacyCurr = Math.max(0, Math.round(Number(merged.currentAmount) || 0));
           sources = { boosty: legacyCurr, tribute: 0, vk: 0 };
         }
-        let lastDonation = null;
-        if (raw && raw.lastDonation && typeof raw.lastDonation === 'object' && Number(raw.lastDonation.amount) > 0) {
-          lastDonation = {
-            service: String(raw.lastDonation.service || 'Boosty'),
-            donor: String(raw.lastDonation.donor || 'Аноним'),
-            amount: Math.max(0, Math.round(Number(raw.lastDonation.amount) || 0)),
-            timestamp: Number(raw.lastDonation.timestamp) || 0
-          };
-        }
+        const lastDonation = sanitizeDonation(raw && raw.lastDonation);
+        let previousDonation = sanitizeDonation(raw && raw.previousDonation);
+        if (previousDonation && isTestEntry(previousDonation)) previousDonation = null;
         return {
           title: merged.title || DEFAULT_STATE.title,
           currentAmount: sources.boosty + sources.tribute + sources.vk,
           targetAmount: target,
           sources,
-          lastDonation
+          lastDonation,
+          previousDonation
         };
       }
 
-      async function buildPublicDataJson() {
-        const pct = computePercent(appState.currentAmount, appState.targetAmount);
+      function getEffectiveDonation(stateObj) {
+        const ld = stateObj && stateObj.lastDonation;
+        if (ld && isTestEntry(ld)) {
+          const exp = Number(ld.expiresAt) || (Number(ld.timestamp || 0) + 60000);
+          if (Date.now() < exp) return ld;
+          const prev = stateObj && stateObj.previousDonation;
+          if (prev && Number(prev.amount) > 0) return prev;
+          return null;
+        }
+        if (ld && Number(ld.amount) > 0) return ld;
+        return null;
+      }
+
+      async function buildPublicDataJson(stateObj) {
+        const stObj = stateObj || appState;
+        const pct = computePercent(stObj.currentAmount, stObj.targetAmount);
         const pass = safeGet(sessionStorage, SESSION_PASS_KEY) || 'japan2025';
         const vault = await encryptVault({
-          currentAmount: appState.currentAmount,
-          targetAmount: appState.targetAmount,
-          sources: appState.sources
+          currentAmount: stObj.currentAmount,
+          targetAmount: stObj.targetAmount,
+          sources: stObj.sources
         }, pass);
         return {
-          title: appState.title || DEFAULT_STATE.title,
+          title: stObj.title || DEFAULT_STATE.title,
           percent: pct.truncated,
-          lastDonation: appState.lastDonation,
+          lastDonation: stObj.lastDonation,
+          previousDonation: stObj.previousDonation || null,
           vault
         };
       }
@@ -483,32 +522,61 @@
         document.getElementById('baseVk').value = appState.sources.vk;
       }
 
-      function updateCreditsUi(checked) {
+      let adminTestTimer = null;
+
+      function updateCreditsUi(checked, isTest) {
+        const row = document.getElementById('creditsReminderRow');
         const cb = document.getElementById('creditsCheckbox');
         const txt = document.getElementById('creditsReminderText');
         cb.checked = Boolean(checked);
-        if (checked) {
-          txt.textContent = 'Ник донатера добавлен в титры программы';
-          txt.className = 'text-xs sm:text-sm font-bold text-emerald-300';
+        if (checked || isTest) {
+          row.classList.add('hidden');
         } else {
           txt.textContent = 'Добавь ник донатера в титры программы!';
           txt.className = 'text-xs sm:text-sm font-bold text-rose-400';
+          row.classList.remove('hidden');
         }
       }
 
       function renderFreshDonationBanner() {
+        if (adminTestTimer !== null) {
+          clearInterval(adminTestTimer);
+          adminTestTimer = null;
+        }
         const box = document.getElementById('freshDonationBanner');
         const sumEl = document.getElementById('freshDonationSummary');
-        const ld = appState.lastDonation;
-        if (!ld || !ld.amount) {
+        const badge = document.getElementById('testCountdownBadge');
+        const ld = getEffectiveDonation(appState);
+        if (!ld || (!ld.amount && !isTestEntry(ld))) {
           box.classList.add('hidden');
+          badge.classList.add('hidden');
           return;
         }
         sumEl.textContent = `Свежий донат на ${ld.service}: ${ld.donor}, ${formatRub(ld.amount)}`;
         box.classList.remove('hidden');
 
-        const doneTs = Number(safeGet(localStorage, CREDITS_KEY)) || 0;
-        updateCreditsUi(doneTs > 0 && doneTs === ld.timestamp);
+        if (isTestEntry(ld)) {
+          const exp = Number(ld.expiresAt) || (Number(ld.timestamp || 0) + 60000);
+          const tick = () => {
+            const leftSec = Math.ceil((exp - Date.now()) / 1000);
+            if (leftSec <= 0) {
+              clearInterval(adminTestTimer);
+              adminTestTimer = null;
+              badge.classList.add('hidden');
+              renderFreshDonationBanner();
+            } else {
+              badge.textContent = `Тест: откат через ${leftSec} с`;
+              badge.classList.remove('hidden');
+            }
+          };
+          tick();
+          adminTestTimer = setInterval(tick, 1000);
+          updateCreditsUi(false, true);
+        } else {
+          badge.classList.add('hidden');
+          const doneTs = Number(safeGet(localStorage, CREDITS_KEY)) || 0;
+          updateCreditsUi(doneTs > 0 && doneTs === ld.timestamp, false);
+        }
       }
 
       function updatePreview() {
@@ -535,26 +603,43 @@
         });
       }
 
-      function commitDonationsToState() {
+      function isTestDonationInput(amountId, donorId) {
+        const rawAmt = document.getElementById(amountId).value.trim();
+        const donor = document.getElementById(donorId).value.trim();
+        return rawAmt !== '' && Number(rawAmt) === 0 && donor.toLowerCase() === 'тест';
+      }
+
+      function computeNextStateFromInputs() {
         const vals = getPendingDonations();
         let newLast = appState.lastDonation;
+        let newPrev = appState.previousDonation || null;
+        const currentReal = (appState.lastDonation && !isTestEntry(appState.lastDonation) && Number(appState.lastDonation.amount) > 0)
+          ? appState.lastDonation
+          : newPrev;
         const nowTs = Date.now();
 
-        if (vals.bAdd > 0) {
-          const donor = document.getElementById('donateBoostyDonor').value.trim() || 'Аноним';
-          newLast = { service: 'Boosty', donor, amount: vals.bAdd, timestamp: nowTs };
-        }
-        if (vals.tAdd > 0) {
-          const donor = document.getElementById('donateTributeDonor').value.trim() || 'Аноним';
-          newLast = { service: 'Tribute', donor, amount: vals.tAdd, timestamp: nowTs };
-        }
-        if (vals.vAdd > 0) {
-          const donor = document.getElementById('donateVkDonor').value.trim() || 'Аноним';
-          newLast = { service: 'VK', donor, amount: vals.vAdd, timestamp: nowTs };
+        const entries = [
+          { service: 'Boosty', add: vals.bAdd, amtId: 'donateBoostyAmount', donorId: 'donateBoostyDonor' },
+          { service: 'Tribute', add: vals.tAdd, amtId: 'donateTributeAmount', donorId: 'donateTributeDonor' },
+          { service: 'VK', add: vals.vAdd, amtId: 'donateVkAmount', donorId: 'donateVkDonor' }
+        ];
+
+        for (const item of entries) {
+          if (item.add > 0) {
+            const donor = document.getElementById(item.donorId).value.trim() || 'Аноним';
+            if (currentReal) newPrev = currentReal;
+            newLast = { service: item.service, donor, amount: item.add, timestamp: nowTs };
+          } else if (isTestDonationInput(item.amtId, item.donorId)) {
+            const donor = document.getElementById(item.donorId).value.trim() || 'Тест';
+            if (currentReal) newPrev = currentReal;
+            newLast = { service: item.service, donor, amount: 0, timestamp: nowTs, isTest: true, expiresAt: nowTs + 60000 };
+          }
         }
 
-        appState = {
+        const pct = computePercent(vals.total, vals.target);
+        return {
           title: appState.title || DEFAULT_STATE.title,
+          percent: pct.truncated,
           currentAmount: vals.total,
           targetAmount: vals.target,
           sources: {
@@ -562,9 +647,13 @@
             tribute: vals.tribute,
             vk: vals.vk
           },
-          lastDonation: newLast
+          lastDonation: newLast,
+          previousDonation: newPrev
         };
+      }
 
+      function applyCommittedState(nextState) {
+        appState = nextState;
         safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
         clearDonationInputs();
         syncBaseInputs();
@@ -572,7 +661,11 @@
         renderFreshDonationBanner();
       }
 
-      async function publishToGithub(statusTargetId) {
+      function commitDonationsToState() {
+        applyCommittedState(computeNextStateFromInputs());
+      }
+
+      async function publishToGithub(statusTargetId, stateObj) {
         const repo = document.getElementById('ghRepo').value.trim();
         const branch = document.getElementById('ghBranch').value.trim() || 'main';
         const path = document.getElementById('ghPath').value.trim() || 'data.json';
@@ -588,7 +681,7 @@
         st.className = 'text-xs rounded-lg px-3 py-2 bg-indigo-950/70 text-indigo-200';
         st.textContent = 'Шифрование и публикация data.json в GitHub...';
         try {
-          const publicPayload = await buildPublicDataJson();
+          const publicPayload = await buildPublicDataJson(stateObj || appState);
           const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
           let sha;
           const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
@@ -693,24 +786,38 @@
 
       document.getElementById('creditsCheckbox').addEventListener('change', (e) => {
         const checked = e.target.checked;
-        if (checked && appState.lastDonation) {
-          safeSet(localStorage, CREDITS_KEY, String(appState.lastDonation.timestamp));
+        const eff = getEffectiveDonation(appState);
+        if (checked && eff && !isTestEntry(eff)) {
+          safeSet(localStorage, CREDITS_KEY, String(eff.timestamp));
+          showToast('Ник донатера отмечен как добавленный в титры');
         } else {
           safeRemove(localStorage, CREDITS_KEY);
         }
-        updateCreditsUi(checked);
+        updateCreditsUi(checked, eff ? isTestEntry(eff) : false);
       });
 
       document.getElementById('donationForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        commitDonationsToState();
         const repo = document.getElementById('ghRepo').value.trim();
         const token = document.getElementById('ghToken').value.trim();
         const saveSt = document.getElementById('saveStatusMsg');
+        const saveBtn = document.getElementById('saveAllBtn');
+        const nextState = computeNextStateFromInputs();
 
         if (repo.includes('/') && token) {
-          await publishToGithub('saveStatusMsg');
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Сохранение...';
+          try {
+            const ok = await publishToGithub('saveStatusMsg', nextState);
+            if (ok) {
+              applyCommittedState(nextState);
+            }
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Сохранить';
+          }
         } else {
+          applyCommittedState(nextState);
           saveSt.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-950/70 text-emerald-200';
           saveSt.textContent = `Сумма ${formatRub(appState.currentAmount)} сохранена локально. Укажите GitHub Token ниже для автопубликации.`;
           showToast(`Сохранено: ${formatRub(appState.currentAmount)}`);
@@ -732,8 +839,17 @@
       });
 
       document.getElementById('publishGithubBtn').addEventListener('click', async () => {
-        commitDonationsToState();
-        await publishToGithub('ghStatusMsg');
+        const btn = document.getElementById('publishGithubBtn');
+        const nextState = computeNextStateFromInputs();
+        btn.disabled = true;
+        try {
+          const ok = await publishToGithub('ghStatusMsg', nextState);
+          if (ok) {
+            applyCommittedState(nextState);
+          }
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       document.getElementById('genHashBtn').addEventListener('click', async () => {

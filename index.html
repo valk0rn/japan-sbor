@@ -304,7 +304,8 @@
       const DEFAULT_STATE = {
         title: 'Следующая экспедиция в Японию',
         percent: 25.34,
-        lastDonation: null
+        lastDonation: null,
+        previousDonation: null
       };
 
       const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
@@ -317,9 +318,50 @@
 
       let lastShownAmount = null;
       let currentShownRaw = 0;
+      let testRevertTimer = null;
 
       function formatRub(val) {
         return Math.max(0, Math.round(Number(val) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      }
+
+      function isTestEntry(ld) {
+        if (!ld || typeof ld !== 'object') return false;
+        if (ld.isTest === true) return true;
+        return Number(ld.amount) === 0 && String(ld.donor || '').trim().toLowerCase() === 'тест';
+      }
+
+      function getEffectiveDonation(stateObj) {
+        const ld = stateObj && stateObj.lastDonation;
+        if (ld && isTestEntry(ld)) {
+          const exp = Number(ld.expiresAt) || (Number(ld.timestamp || 0) + 60000);
+          if (Date.now() < exp) {
+            return ld;
+          }
+          const prev = stateObj && stateObj.previousDonation;
+          if (prev && Number(prev.amount) > 0) return prev;
+          return null;
+        }
+        if (ld && Number(ld.amount) > 0) return ld;
+        return null;
+      }
+
+      function scheduleTestRevert() {
+        if (testRevertTimer !== null) {
+          clearTimeout(testRevertTimer);
+          testRevertTimer = null;
+        }
+        const ld = appState && appState.lastDonation;
+        if (ld && isTestEntry(ld)) {
+          const exp = Number(ld.expiresAt) || (Number(ld.timestamp || 0) + 60000);
+          const remaining = exp - Date.now();
+          if (remaining > 0) {
+            testRevertTimer = setTimeout(() => {
+              testRevertTimer = null;
+              renderFreshDonation();
+              lastShownAmount = getStateSignature(appState);
+            }, remaining + 50);
+          }
+        }
       }
 
       function renderFreshDonation() {
@@ -327,14 +369,15 @@
         const l1 = document.getElementById('freshDonationLine1');
         const l2 = document.getElementById('freshDonationLine2');
         if (!box || !l1 || !l2) return;
-        const ld = appState.lastDonation;
-        if (ld && Number(ld.amount) > 0) {
+        const ld = getEffectiveDonation(appState);
+        if (ld && (Number(ld.amount) > 0 || isTestEntry(ld))) {
           l1.textContent = `Свежий донат на ${ld.service || 'Boosty'}:`;
           l2.textContent = `${ld.donor || 'Аноним'}, ${formatRub(ld.amount)}`;
           box.classList.remove('hidden');
         } else {
           box.classList.add('hidden');
         }
+        scheduleTestRevert();
       }
 
       function playChimeAudio() {
@@ -401,8 +444,10 @@
 
       function getStateSignature(stateObj) {
         const pct = computePercent(stateObj).display;
-        const ts = stateObj && stateObj.lastDonation ? (stateObj.lastDonation.timestamp || 0) : 0;
-        return `${pct}|${ts}`;
+        const eff = getEffectiveDonation(stateObj);
+        const ts = eff ? (eff.timestamp || 0) : 0;
+        const amt = eff ? (Number(eff.amount) || 0) : 0;
+        return `${pct}|${ts}|${amt}`;
       }
 
       function fitPercentToGauge() {
@@ -567,31 +612,42 @@
         }
         const el = document.getElementById('displayPercent');
         lockedTargetText = finalDisplay;
+        const prevText = el.textContent;
         el.textContent = finalDisplay;
         fitPercentToGauge();
+        el.textContent = prevText;
 
         const fromClamped = Math.max(0, Math.min(100, fromRaw));
         const padTwo = toRaw >= 10;
-        const SWEEP_MS = 1600;
-        const BOUNCE_MS = 1400;
+        const deltaRaw = Math.abs(toRaw - fromRaw);
+        const SWEEP_MS = deltaRaw < 0.05 ? 700 : 1400;
+        const NUM_MS = deltaRaw < 0.05 ? 320 : 1100;
+        const BOUNCE_MS = 1300;
         const TOTAL_MS = SWEEP_MS + BOUNCE_MS;
-        const overshoot = toClamped > 0 ? Math.min(4.5, Math.max(1.8, (toClamped - fromClamped) * 0.25), 100 - toClamped) : 0;
+        const overshoot = toClamped > 0 ? Math.min(4.2, Math.max(1.8, deltaRaw * 0.25), 100 - toClamped) : 0;
         const peakVal = toClamped + overshoot;
         let startTime = null;
-
-        playChimeAudio();
+        let started = false;
 
         function step(ts) {
-          if (startTime === null) startTime = ts;
+          if (!started) {
+            started = true;
+            startTime = ts;
+            // Sync fresh donor text, chime audio, and gauge/number update on the EXACT same frame
+            renderFreshDonation();
+            playChimeAudio();
+          }
           const elapsed = ts - startTime;
           if (elapsed < SWEEP_MS) {
             const t = elapsed / SWEEP_MS;
             const eased = 1 - Math.pow(1 - t, 3.0);
             const curGauge = fromClamped + (peakVal - fromClamped) * eased;
-            const curPct = fromRaw + (toRaw - fromRaw) * eased;
+            const tNum = Math.min(1, elapsed / NUM_MS);
+            const easedNum = 1 - Math.pow(1 - tNum, 3.0);
+            const curPct = fromRaw + (toRaw - fromRaw) * easedNum;
             currentShownRaw = curPct;
             setGaugeVisual(curGauge);
-            el.textContent = formatAnimatedPercent(curPct, padTwo);
+            el.textContent = tNum >= 1 ? finalDisplay : formatAnimatedPercent(curPct, padTwo);
             animFrameId = requestAnimationFrame(step);
           } else if (elapsed < TOTAL_MS) {
             const u = (elapsed - SWEEP_MS) / BOUNCE_MS;
@@ -621,17 +677,20 @@
       }
 
       async function fetchLatestData() {
-        const localRaw = safeGet(STORAGE_KEY);
-        if (localRaw) {
-          try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {}
-        }
-        if (window.location.protocol === 'https:' && window.location.hostname && !window.location.hostname.includes('googleusercontent')) {
+        const isLiveWeb = window.location.protocol === 'https:' && window.location.hostname && !window.location.hostname.includes('googleusercontent');
+        if (isLiveWeb) {
           try {
             const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
             if (res.ok) {
               appState = Object.assign({}, DEFAULT_STATE, await res.json());
+              return;
             }
           } catch (_) {}
+        } else {
+          const localRaw = safeGet(STORAGE_KEY);
+          if (localRaw) {
+            try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {}
+          }
         }
       }
 
@@ -698,7 +757,6 @@
         await fetchLatestData();
         if (prevAmount !== null && getStateSignature(appState) !== prevAmount) {
           lastShownAmount = getStateSignature(appState);
-          renderFreshDonation();
           const pct = computePercent(appState);
           animateLiveUpdate(prevRaw, pct.raw, pct.clamped, pct.display);
         }
