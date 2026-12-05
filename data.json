@@ -3,12 +3,20 @@
   "percent": 25.56,
   "lastDonation": {
     "service": "Boosty",
+    "donor": "Тест",
+    "amount": 0,
+    "timestamp": 1796428861668,
+    "isTest": true,
+    "expiresAt": 1796428921668
+  },
+  "previousDonation": {
+    "service": "Boosty",
     "donor": "No Name",
     "amount": 1693,
     "timestamp": 1796427732315
   },
   "vault": {
-    "iv": "lWuJFXouoNpW2N71",
-    "data": "UvKxiKbWVNqV5ySN9SKW4OOfCqhnFjH79l58AVEb7CIeBvWsljFDOf4+R453eeVi7cHbdeEyJ6OasDGj719yjD4bBKIDufw65xcRTbCxh4U4cZ6qzAA2GaD2ie8Shtul18FWmQL9R6cx0A5PsqAw+ebryDE="
+    "iv": "WYAYW7EoVsZCes0J",
+    "data": "QZ0n7WZqopIf2m8r4bn3gjjfVge/P9etLxLSS7s5eH4xA3OXtGiV0chz2WaXB2R1qf7GSBCx2HlN6i+BHCyQ7XOUGrbBm74O0YDbx8RQDtYA2FNoDdnt3GWUTMMV6Ho4QiwduZbjDVo4KtNIpKmBAu3mQlI="
   }
 }
